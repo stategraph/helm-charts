@@ -57,8 +57,9 @@ Notes:
 
 - The external database, user, and database name must already exist and be
   reachable from the cluster at `host:port`.
-- The app runs its own schema migrations on first boot, so the database user
-  needs schema/DDL privileges.
+- The server migrates the database at each start, so the database user needs
+  `CREATE` on the database: the server creates the schema `orchestration` and
+  the extensions `btree_gin` and `pgcrypto`.
 - Alternatively, pass the password inline with
   `--set postgresql.auth.password=YOUR_DB_PASSWORD` instead of using a Secret.
   Do not leave it empty when `postgresql.enabled=false` — the chart would

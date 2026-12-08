@@ -65,11 +65,11 @@ data:
   {{- if not .Values.stategraph.orchestration.enabled }}
   STATEGRAPH_ORCHESTRATION_ENABLED: "false"
   {{- end }}
+  TERRAT_DB_NAME: {{ .Values.stategraph.orchestration.databaseName | quote }}
   {{- if .Values.stategraph.orchestration.enabled }}
   TERRAT_API_BASE: {{ include "stategraph.orchestration.apiBase" . | quote }}
   TERRAT_UI_BASE: {{ include "stategraph.orchestration.uiBase" . | quote }}
   TERRAT_WEB_BASE_URL: {{ include "stategraph.orchestration.webBaseUrl" . | quote }}
-  TERRAT_DB_NAME: {{ .Values.stategraph.orchestration.databaseName | quote }}
   {{- with .Values.stategraph.orchestration.telemetryLevel }}
   TERRAT_TELEMETRY_LEVEL: {{ . | quote }}
   {{- end }}
