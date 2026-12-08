@@ -271,7 +271,7 @@ postgresql:
   # Enable bundled PostgreSQL (disable to use external database)
   enabled: true
 
-  # PostgreSQL image. Also provides psql for the Orchestration init container.
+  # PostgreSQL image.
   image:
     repository: postgres
     tag: 17-alpine

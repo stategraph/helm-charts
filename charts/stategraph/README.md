@@ -157,7 +157,7 @@ The following table lists the configurable parameters of the Stategraph chart an
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | `postgresql.enabled` | Enable bundled PostgreSQL | `true` |
-| `postgresql.image.repository` | PostgreSQL image repository; also provides `psql` for the Orchestration init container | `postgres` |
+| `postgresql.image.repository` | PostgreSQL image repository | `postgres` |
 | `postgresql.image.tag` | PostgreSQL image tag | `17-alpine` |
 | `postgresql.auth.username` | Database username | `stategraph` |
 | `postgresql.auth.password` | Database password (leave empty to auto-generate) | `""` |
@@ -280,7 +280,7 @@ The inline values (`github.appId`, `github.pem`, `gitlab.appId`, ...) also work 
 Notes:
 
 - The public URLs `TERRAT_API_BASE`, `TERRAT_UI_BASE`, and `TERRAT_WEB_BASE_URL` derive from `stategraph.ui.base`. With the same host as `stategraph.ui.base`, that host serves the Stategraph console only. To serve the Terrateam console as well, give `stategraph.orchestration.uiBase` a host of its own that also routes to this Service.
-- Orchestration does not start when a GitHub App is configured without its webhook secret, and only the container log shows that.
+- The server does not start when a GitHub App is configured without its webhook secret. The pod log says `Orchestration failed to start`, with the cause.
 - Telemetry is on by default (`anonymous`). Set `stategraph.orchestration.telemetryLevel=disabled` to turn it off.
 - `stategraph.orchestration.enabled=false` turns Orchestration off.
 
@@ -453,8 +453,9 @@ Notes:
 
 - The external database, user, and database name must already exist and be
   reachable from the cluster at `host:port`.
-- The app runs its own schema migrations on first boot, so the database user
-  needs schema/DDL privileges.
+- The server migrates the database at each start, so the database user needs
+  `CREATE` on the database: the server creates the schema `orchestration` and
+  the extensions `btree_gin` and `pgcrypto`.
 - You can pass the password inline with
   `--set postgresql.auth.password="your-secure-password"` instead of using a
   Secret. Do not leave it empty when `postgresql.enabled=false` — the chart
@@ -492,7 +493,7 @@ helm repo update
 helm upgrade stategraph stategraph/stategraph -n stategraph --version <chart-version>
 ```
 
-Each chart version pins a server version. The server migrates its databases at start; `/health/ready` keeps traffic off a pod until that is done, and replicas that start together migrate safely. At stop the server drains requests in progress within the 60 second `terminationGracePeriodSeconds` the chart sets.
+Each chart version pins a server version. The server migrates its databases at start; `/health/ready` keeps traffic off a pod until that is done, and replicas that start together migrate safely. The upgrade [from 0.4.x](#from-04x) is the exception. At stop the server drains requests in progress within the 60 second `terminationGracePeriodSeconds` the chart sets.
 
 ### Server version
 
@@ -505,9 +506,27 @@ helm upgrade stategraph stategraph/stategraph -n stategraph --version <chart-ver
 
 Don't use `latest`. Each node pulls `latest` once and keeps that image, so pods on different nodes can run different server versions. After a newer pod migrates the database, an older pod exits at start, because the database holds migrations it does not know.
 
+### From 0.4.x
+
+Chart 0.5.1 moves the server to 4.0.0, which keeps the Orchestration tables in the Stategraph database. An install that ran Orchestration on 0.4.x has a second database, which `stategraph.orchestration.databaseName` names. The first start of 4.0.0 copies its Orchestration tables into the Stategraph database.
+
+A rolling update is not safe for this upgrade: it starts the new pod while the old one runs. Make a backup of both databases, stop every pod, then upgrade:
+
+```bash
+kubectl scale deployment stategraph -n stategraph --replicas=0
+helm upgrade stategraph stategraph/stategraph -n stategraph --version <chart-version>
+```
+
+- On an external PostgreSQL, keep the rights that the database user had with 0.4.x until the first start is done.
+- A server before 4.0.0 does not start on the merged database. To go back, restore both backups and install the chart version that you ran before.
+- Do not install chart 0.5.0: it runs server 3.2.55 without Orchestration.
+- With `stategraph.orchestration.enabled=false`, a chart before 0.5.0 does not turn Orchestration off on server 4.0.0 or later. Use chart 0.5.1 or later for those servers.
+
+See [Upgrade from two databases](https://stategraph.com/docs/admin/self-hosting/orchestration#upgrade-from-two-databases).
+
 ### From 0.3.x
 
-Chart 0.4.0 turns Orchestration on by default. `--reuse-values` keeps the defaults of 0.3.x, so upgrade with `--reset-then-reuse-values` (Helm 3.14 or later), or add `--set stategraph.orchestration.enabled=true`. On an external PostgreSQL whose user cannot create databases and roles, the init container fails and the server pod does not start: see [External PostgreSQL Database](#external-postgresql-database-containers-only), or set `stategraph.orchestration.enabled=false` in the upgrade.
+Chart 0.4.0 turns Orchestration on by default. `--reuse-values` keeps the defaults of 0.3.x, so upgrade with `--reset-then-reuse-values` (Helm 3.14 or later), or add `--set stategraph.orchestration.enabled=true`. On an external PostgreSQL, check the rights of the database user first: see [External PostgreSQL Database](#external-postgresql-database-containers-only).
 
 ### From 0.2.x
 
