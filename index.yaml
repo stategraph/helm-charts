@@ -3,6 +3,28 @@ entries:
   stategraph:
   - apiVersion: v2
     appVersion: 4.0.0
+    created: "2026-12-08T20:09:36.726077654Z"
+    description: A Helm chart for Stategraph - Terraform/OpenTofu state management
+      and orchestration
+    digest: f7151af631ec8adf54a6d2314fe5ef462efaa3a0f323b83507ea0cc36886a6e4
+    home: https://stategraph.com
+    keywords:
+    - terraform
+    - opentofu
+    - state
+    - infrastructure
+    maintainers:
+    - name: Stategraph Team
+      url: https://github.com/stategraph
+    name: stategraph
+    sources:
+    - https://github.com/stategraph/stategraph
+    type: application
+    urls:
+    - https://github.com/stategraph/helm-charts/releases/download/stategraph-0.5.2/stategraph-0.5.2.tgz
+    version: 0.5.2
+  - apiVersion: v2
+    appVersion: 4.0.0
     created: "2026-12-08T13:17:35.098587078Z"
     description: A Helm chart for Stategraph - Terraform/OpenTofu state management
       and orchestration
@@ -849,4 +871,4 @@ entries:
     urls:
     - https://github.com/stategraph/helm-charts/releases/download/stategraph-0.1.2/stategraph-0.1.2.tgz
     version: 0.1.2
-generated: "2026-12-08T13:17:35.09886093Z"
+generated: "2026-12-08T20:09:36.726279188Z"
