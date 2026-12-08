@@ -72,9 +72,10 @@ stategraph:
       # Empty means the docs bundled in the image.
       url: ""
 
-  # Stategraph Orchestration: plans and applies from pull requests. Needs the
-  # terrateam database and the two FDW roles on the PostgreSQL server; see
-  # provisionDatabase below.
+  # Stategraph Orchestration: plans and applies from pull requests. On by
+  # default (RFD 3223): its tables are in the schema orchestration of the
+  # stategraph database. false turns its services off; the chart then sets
+  # STATEGRAPH_ORCHESTRATION_ENABLED=false.
   orchestration:
     enabled: true
     # Public URLs. Empty means derived from ui.base: apiBase is ui.base plus
@@ -85,39 +86,11 @@ stategraph:
     # TERRAT_TELEMETRY_LEVEL: anonymous or disabled. Empty means the image
     # default (anonymous).
     telemetryLevel: ""
-    # Name of the Orchestration database.
+    # The Orchestration database of an install that ran on two databases. At
+    # its first start, the server copies its orchestration tables into the
+    # stategraph database, and runs on the stategraph database from then on.
+    # A new install has no such database, and needs none.
     databaseName: terrateam
-    # Create the Orchestration database and the two FDW roles on the
-    # PostgreSQL server from an init container on the server pod, with the
-    # stategraph database credentials and psql from postgresql.image. The
-    # connecting role needs CREATEDB and CREATEROLE (the bundled PostgreSQL
-    # user has both). Set to false on a managed server where you create them
-    # by hand.
-    provisionDatabase: true
-    provisionDatabaseResources:
-      requests:
-        cpu: 10m
-        memory: 32Mi
-      limits:
-        cpu: 100m
-        memory: 64Mi
-    # The two roles through which the stategraph database reads the
-    # Orchestration database over postgres_fdw.
-    fdw:
-      user: stategraph_mql
-      provisionerUser: stategraph_provisioner
-      # Passwords. Leave blank to generate stable values on first install
-      # (preserved across helm upgrade). With provisionDatabase false, set
-      # them to the passwords you gave the roles.
-      password: ""
-      provisionerPassword: ""
-      # Read both passwords from a Secret you manage yourself instead.
-      existingSecret: ""
-      existingSecretKeys:
-        password: "fdw-password"
-        # Empty means the provisioner password is not wired up, and
-        # connecting a GitLab group from the console is off.
-        provisionerPassword: "fdw-provisioner-password"
     # GitHub App. Orchestration runs as this App. Set appId (and the other
     # inline values) or existingSecret to turn GitHub on.
     github:

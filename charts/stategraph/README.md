@@ -100,21 +100,12 @@ The following table lists the configurable parameters of the Stategraph chart an
 | `stategraph.mcp.enabled` | Serve the MCP server for AI agents at `/api/v1/mcp`. The enterprise edition serves it | `true` |
 | `stategraph.mcp.docs.enabled` | Turn on the docs tools of the MCP server | `true` |
 | `stategraph.mcp.docs.url` | `STATEGRAPH_MCP_DOCS_URL`; empty means the docs bundled in the image | `""` |
-| `stategraph.orchestration.enabled` | Stategraph Orchestration | `true` |
+| `stategraph.orchestration.enabled` | Stategraph Orchestration; `false` turns its services off | `true` |
 | `stategraph.orchestration.apiBase` | `TERRAT_API_BASE`; empty means `stategraph.ui.base` plus `/api` | `""` |
 | `stategraph.orchestration.uiBase` | `TERRAT_UI_BASE`; empty means `stategraph.ui.base` | `""` |
 | `stategraph.orchestration.webBaseUrl` | `TERRAT_WEB_BASE_URL`; empty means `stategraph.ui.base` | `""` |
 | `stategraph.orchestration.telemetryLevel` | `TERRAT_TELEMETRY_LEVEL`: `anonymous` or `disabled`; empty means the image default | `""` |
-| `stategraph.orchestration.databaseName` | Orchestration database | `terrateam` |
-| `stategraph.orchestration.provisionDatabase` | Create the Orchestration database and FDW roles from an init container on the server pod | `true` |
-| `stategraph.orchestration.provisionDatabaseResources` | Resources of that init container | see values.yaml |
-| `stategraph.orchestration.fdw.user` | Read role of the FDW bridge | `stategraph_mql` |
-| `stategraph.orchestration.fdw.provisionerUser` | Write role for GitLab provisioning from the console | `stategraph_provisioner` |
-| `stategraph.orchestration.fdw.password` | Password of the read role; empty generates a stable value | `""` |
-| `stategraph.orchestration.fdw.provisionerPassword` | Password of the write role; empty generates a stable value | `""` |
-| `stategraph.orchestration.fdw.existingSecret` | Read both passwords from a Secret you manage yourself | `""` |
-| `stategraph.orchestration.fdw.existingSecretKeys.password` | Read-role password key in that Secret | `fdw-password` |
-| `stategraph.orchestration.fdw.existingSecretKeys.provisionerPassword` | Write-role password key; empty means not wired up | `fdw-provisioner-password` |
+| `stategraph.orchestration.databaseName` | Orchestration database of an install that ran on two databases; the server copies its tables at its first start | `terrateam` |
 | `stategraph.orchestration.github.appId` | GitHub App ID; setting it turns GitHub on | `""` |
 | `stategraph.orchestration.github.clientId` | GitHub App OAuth client ID | `""` |
 | `stategraph.orchestration.github.clientSecret` | GitHub App OAuth client secret | `""` |
@@ -255,7 +246,7 @@ helm upgrade stategraph stategraph/stategraph \
 
 ### Orchestration
 
-Stategraph Orchestration is on by default. It turns pull requests into plans and applies through a GitHub App or a GitLab connection. Before each server start, an init container on the server pod creates the `terrateam` database and the two roles that Orchestration needs on the same PostgreSQL server, with the `stategraph` database credentials and passwords that the chart generates. That works out of the box with the bundled PostgreSQL. On an external server, see [External PostgreSQL Database](#external-postgresql-database-containers-only).
+Stategraph Orchestration is on by default. It turns pull requests into plans and applies through a GitHub App or a GitLab connection. Its tables are in the schema `orchestration` of the `stategraph` database (RFD 3223), so it needs no other database and no other role. A server of an older release that ran on two databases, `stategraph` and `terrateam`, copies the orchestration tables into `stategraph` at its first start, and keeps running on it.
 
 After the install, open the console as an instance admin, and connect GitHub or GitLab from the **Get Started** page. For GitHub, the console creates the GitHub App and stores it, with no change to the values.
 
@@ -468,15 +459,9 @@ Notes:
   `--set postgresql.auth.password="your-secure-password"` instead of using a
   Secret. Do not leave it empty when `postgresql.enabled=false` — the chart
   would auto-generate a random password that won't match your external database.
-- The same server also holds the `terrateam` database of Orchestration, and
-  with cost estimation on, the `cloud_pricing` database. To create the
-  Orchestration database and roles, the user needs `CREATEDB` and
-  `CREATEROLE`. On managed PostgreSQL such as Amazon RDS, it also needs
-  superuser rights (`rds_superuser`). Without them, set
-  `stategraph.orchestration.provisionDatabase=false`, create the database and
-  the roles by hand (the install notes print the statements), and set
-  `stategraph.orchestration.fdw.password` and `provisionerPassword`, or
-  `fdw.existingSecret`, to their passwords.
+- With cost estimation on, the same server also holds the `cloud_pricing`
+  database. Orchestration needs no database of its own: its tables are in the
+  `stategraph` database.
 
 ## Health checks
 
