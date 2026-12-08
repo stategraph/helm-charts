@@ -210,34 +210,6 @@ Orchestration public URLs. Empty values derive from the UI base.
 {{- end -}}
 
 {{/*
-The Secret holding the two FDW role passwords, and its keys. With an external
-Secret an empty provisioner key means that env var is not wired up.
-*/}}
-{{- define "stategraph.fdw.secretName" -}}
-{{- if .Values.stategraph.orchestration.fdw.existingSecret -}}
-{{- .Values.stategraph.orchestration.fdw.existingSecret -}}
-{{- else -}}
-{{- include "stategraph.fullname" . -}}
-{{- end -}}
-{{- end -}}
-
-{{- define "stategraph.fdw.passwordKey" -}}
-{{- if .Values.stategraph.orchestration.fdw.existingSecret -}}
-{{- default "fdw-password" .Values.stategraph.orchestration.fdw.existingSecretKeys.password -}}
-{{- else -}}
-fdw-password
-{{- end -}}
-{{- end -}}
-
-{{- define "stategraph.fdw.provisionerPasswordKey" -}}
-{{- if .Values.stategraph.orchestration.fdw.existingSecret -}}
-{{- .Values.stategraph.orchestration.fdw.existingSecretKeys.provisionerPassword -}}
-{{- else -}}
-fdw-provisioner-password
-{{- end -}}
-{{- end -}}
-
-{{/*
 GitHub App: "true" when credentials are supplied inline or through an external Secret.
 */}}
 {{- define "stategraph.github.enabled" -}}

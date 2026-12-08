@@ -62,15 +62,14 @@ data:
   {{- with include "stategraph.github.baseUrl" (dict "ctx" . "name" "webBaseUrl") }}
   GITHUB_WEB_BASE_URL: {{ . | quote }}
   {{- end }}
+  {{- if not .Values.stategraph.orchestration.enabled }}
+  STATEGRAPH_ORCHESTRATION_ENABLED: "false"
+  {{- end }}
   {{- if .Values.stategraph.orchestration.enabled }}
-  STATEGRAPH_ORCHESTRATION_ENABLED: "true"
   TERRAT_API_BASE: {{ include "stategraph.orchestration.apiBase" . | quote }}
   TERRAT_UI_BASE: {{ include "stategraph.orchestration.uiBase" . | quote }}
   TERRAT_WEB_BASE_URL: {{ include "stategraph.orchestration.webBaseUrl" . | quote }}
   TERRAT_DB_NAME: {{ .Values.stategraph.orchestration.databaseName | quote }}
-  STATEGRAPH_FDW_DBNAME: {{ .Values.stategraph.orchestration.databaseName | quote }}
-  STATEGRAPH_FDW_USER: {{ .Values.stategraph.orchestration.fdw.user | quote }}
-  STATEGRAPH_FDW_PROVISIONER_USER: {{ .Values.stategraph.orchestration.fdw.provisionerUser | quote }}
   {{- with .Values.stategraph.orchestration.telemetryLevel }}
   TERRAT_TELEMETRY_LEVEL: {{ . | quote }}
   {{- end }}
