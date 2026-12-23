@@ -2,8 +2,8 @@ apiVersion: v2
 name: stategraph
 description: A Helm chart for Stategraph - Terraform/OpenTofu state management and orchestration
 type: application
-version: 0.5.17
-appVersion: "4.0.15"
+version: 0.5.18
+appVersion: "4.0.16"
 keywords:
   - terraform
   - opentofu
