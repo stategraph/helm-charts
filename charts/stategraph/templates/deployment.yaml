@@ -6,6 +6,8 @@ metadata:
     {{- include "stategraph.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.stategraph.replicaCount }}
+  strategy:
+    {{- toYaml .Values.stategraph.strategy | nindent 4 }}
   selector:
     matchLabels:
       {{- include "stategraph.selectorLabels" . | nindent 6 }}
@@ -24,6 +26,8 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
     spec:
+      serviceAccountName: {{ .Values.stategraph.serviceAccountName }}
+      enableServiceLinks: {{ .Values.stategraph.enableServiceLinks }}
       terminationGracePeriodSeconds: {{ .Values.stategraph.terminationGracePeriodSeconds }}
       {{- with .Values.securityContext }}
       securityContext:

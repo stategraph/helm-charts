@@ -126,6 +126,9 @@ The following table lists the configurable parameters of the Stategraph chart an
 | `stategraph.extraEnv` | Extra environment variables, as a list of Kubernetes `EnvVar` objects; overrides chart-managed settings | `[]` |
 | `stategraph.extraVolumes` | Extra volumes for the server pod | `[]` |
 | `stategraph.extraVolumeMounts` | Extra volume mounts for the server container | `[]` |
+| `stategraph.strategy` | Deployment strategy | `{type: RollingUpdate}` |
+| `stategraph.serviceAccountName` | Existing ServiceAccount for the server pods | `default` |
+| `stategraph.enableServiceLinks` | Add the environment variables of the Services in the namespace to the server pods | `false` |
 | `stategraph.podLabels` | Additional labels on the server pods | `{}` |
 | `stategraph.terminationGracePeriodSeconds` | Time the server gets to finish requests in progress at stop | `60` |
 | `stategraph.startupProbe` | Startup probe on `/health/ready`; allows `failureThreshold * periodSeconds` for migrations | see values.yaml |
@@ -191,6 +194,12 @@ The following table lists the configurable parameters of the Stategraph chart an
 | `ingress.annotations` | Ingress annotations | `{}` |
 | `ingress.hosts` | Ingress hosts configuration | See values.yaml |
 | `ingress.tls` | Ingress TLS configuration | `[]` |
+
+### Extra Objects
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| `extraObjects` | Extra Kubernetes objects to deploy with the chart; template expressions are evaluated | `[]` |
 
 ## Examples
 
