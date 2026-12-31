@@ -25,8 +25,9 @@ stategraph:
   serviceAccountName: default
 
   # Whether Kubernetes adds the environment variables of the Services in the
-  # namespace to the server pods.
-  enableServiceLinks: true
+  # namespace to the server pods. Off, because a Service named stategraph adds
+  # its own STATEGRAPH_PORT.
+  enableServiceLinks: false
 
   resources:
     requests:
