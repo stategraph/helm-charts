@@ -1,4 +1,4 @@
 {{- range .Values.extraObjects }}
 ---
-{{ tpl (ternary . (toYaml .) (kindIs "string" .)) $ }}
+{{ tpl (toYaml .) $ }}
 {{- end }}

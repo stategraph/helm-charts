@@ -16,22 +16,13 @@ stategraph:
 
   replicaCount: 1
 
-  # Deployment strategy, in plain Kubernetes syntax. Empty means the Kubernetes
-  # default, RollingUpdate. Recreate stops the old pod before the new one starts:
-  #
-  #   strategy:
-  #     type: Recreate
-  #
-  #   strategy:
-  #     type: RollingUpdate
-  #     rollingUpdate:
-  #       maxSurge: 1
-  #       maxUnavailable: 0
-  strategy: {}
+  # Deployment strategy, in plain Kubernetes syntax. Recreate stops the old pod
+  # before the new one starts.
+  strategy:
+    type: RollingUpdate
 
-  # Existing ServiceAccount for the server pods. Empty means the default
-  # ServiceAccount of the namespace.
-  serviceAccountName: ""
+  # Existing ServiceAccount for the server pods.
+  serviceAccountName: default
 
   # Whether Kubernetes adds the environment variables of the Services in the
   # namespace to the server pods.
@@ -364,8 +355,8 @@ tolerations: []
 # Affinity
 affinity: {}
 
-# Extra Kubernetes objects to deploy with the chart, as maps or strings.
-# Template expressions are evaluated:
+# Extra Kubernetes objects to deploy with the chart. Template
+# expressions are evaluated:
 #
 #   extraObjects:
 #     - apiVersion: v1
